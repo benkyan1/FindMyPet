@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FindMyPet Prototype (v1)</title>
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Free map tiles (no API key) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div class="title">FindMyPet</div>
+      <div class="subtitle">Local prototype v1 (missing pets + nearby sightings)</div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnExport" type="button" title="Download your local posts as JSON">
+        Export JSON
+      </button>
+      <button id="btnImport" type="button" title="Import previously exported JSON">
+        Import JSON
+      </button>
+      <input id="fileImport" type="file" accept="application/json" hidden />
+      <button id="btnClear" type="button" title="Clear all local posts">
+        Clear
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel panel-left">
+      <h2>Create a report</h2>
+
+      <div class="segmented" role="group" aria-label="Report type">
+        <button id="tabMissing" type="button" class="seg active" data-type="missing">Missing pet</button>
+        <button id="tabSighting" type="button" class="seg" data-type="sighting">Sighting</button>
+      </div>
+
+      <form id="formReport" class="form">
+        <label class="field">
+          <span>Pet / report title</span>
+          <input id="inputTitle" type="text" placeholder="e.g. Brown cat / Blue collar dog" maxlength="80" required />
+        </label>
+
+        <label class="field">
+          <span>Description (optional)</span>
+          <textarea id="inputDesc" rows="3" placeholder="Any details (color, collar, markings...)" maxlength="500"></textarea>
+        </label>
+
+        <label class="field">
+          <span>Photo</span>
+          <input id="inputPhoto" type="file" accept="image/*" required />
+          <div id="photoHint" class="hint">
+            Photos are resized to keep storage small.
+          </div>
+          <div id="photoPreviewWrap" class="photo-preview-wrap" hidden>
+            <img id="photoPreview" alt="Photo preview" class="photo-preview" />
+          </div>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Latitude</span>
+            <input id="inputLat" type="number" step="0.000001" required />
+          </label>
+          <label class="field">
+            <span>Longitude</span>
+            <input id="inputLng" type="number" step="0.000001" required />
+          </label>
+        </div>
+
+        <div class="map-help">
+          Click on the map to set location, or use your current location.
+        </div>
+
+        <div class="field-actions">
+          <button id="btnUseMyLocation" type="button">Use my location</button>
+          <button id="btnLocateHere" type="button" title="Move pin to the current lat/lng">
+            Pin to inputs
+          </button>
+        </div>
+
+        <div class="form-actions">
+          <button id="btnPost" type="submit" class="primary">
+            Post report
+          </button>
+        </div>
+      </form>
+
+      <hr class="divider" />
+
+      <h2>Find nearby sightings</h2>
+
+      <label class="field">
+        <span>Select your missing pet report</span>
+        <select id="selectMissing" class="select"></select>
+      </label>
+
+      <label class="field">
+        <span>Search radius (meters)</span>
+        <input id="inputRadius" type="range" min="200" max="10000" step="100" value="2000" />
+        <div class="hint">
+          <span id="radiusValue">2000</span>m
+        </div>
+      </label>
+
+      <div class="v2-block">
+        <div class="v2-toggle">
+          <label class="radio">
+            <input id="chkV2" type="checkbox" />
+            Image similarity ranking (v2)
+          </label>
+          <button id="btnLoadV2" type="button">Load model</button>
+        </div>
+        <div id="v2Status" class="hint" role="status"></div>
+      </div>
+
+      <div id="nearbySummary" class="nearby-summary" role="status"></div>
+    </section>
+
+    <section class="panel panel-right">
+      <div class="map-wrap">
+        <div id="map" class="map"></div>
+      </div>
+
+      <div class="feed">
+        <div class="feed-header">
+          <h2>Reports</h2>
+          <div class="feed-filters">
+            <label class="radio">
+              <input type="radio" name="feedType" value="all" checked />
+              All
+            </label>
+            <label class="radio">
+              <input type="radio" name="feedType" value="missing" />
+              Missing
+            </label>
+            <label class="radio">
+              <input type="radio" name="feedType" value="sighting" />
+              Sightings
+            </label>
+          </div>
+        </div>
+
+        <div id="feedList" class="feed-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- v2 image similarity (runs locally in the browser) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.21.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1"></script>
+
+  <script src="./app.js"></script>
+</body>
+</html>
+
